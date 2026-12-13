@@ -28,7 +28,7 @@ public class SpawnHelperMixin
 
 
 		for(Entity entity : world.iterateEntities())
-		if (entity instanceof VillagerEntity &&  entity.squaredDistanceTo(x,y,z) <= squaredMax)
+		if (entity instanceof VillagerEntity && entity.squaredDistanceTo(x,y,z) <= squaredMax)
 		{
 			villagerInRange.set(true);
 			break;
