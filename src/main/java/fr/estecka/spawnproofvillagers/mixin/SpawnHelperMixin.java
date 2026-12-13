@@ -8,26 +8,28 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import fr.estecka.spawnproofvillagers.SpawnProofMod;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.SpawnHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.NaturalSpawner;
 
-@Mixin(SpawnHelper.class)
+@Mixin(NaturalSpawner.class)
 public class SpawnHelperMixin
 {
 	@WrapOperation(
-		method="spawnEntitiesInChunk (Lnet/minecraft/entity/SpawnGroup;Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/world/chunk/Chunk;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/SpawnHelper$Checker;Lnet/minecraft/world/SpawnHelper$Runner;)V", 
-		at=@At(value="INVOKE", target="net/minecraft/server/world/ServerWorld.getClosestPlayer (DDDDZ)Lnet/minecraft/entity/player/PlayerEntity;"),
-		expect=1
+		method = "spawnCategoryForPosition (Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V", 
+		at = @At(
+			value = "INVOKE",
+			target = "net/minecraft/server/level/ServerLevel.getNearestPlayer (DDDDZ)Lnet/minecraft/world/entity/player/Player;"),
+		expect = 1
 	)
-	static private PlayerEntity	getClosestVillager(ServerWorld world, double x, double y, double z, double maxDistance, boolean ignoreCreative, Operation<PlayerEntity> original, @Share("closest") LocalBooleanRef villagerInRange){
-		int rangeMax = world.getGameRules().getValue(SpawnProofMod.RANGE_RULE);
+	static private Player	getClosestVillager(ServerLevel world, double x, double y, double z, double maxDistance, boolean ignoreCreative, Operation<Player> original, @Share("closest") LocalBooleanRef villagerInRange){
+		int rangeMax = world.getGameRules().get(SpawnProofMod.RANGE_RULE);
 		double squaredMax = rangeMax*rangeMax;
 
-		for(Entity entity : world.iterateEntities())
-		if (entity instanceof VillagerEntity && entity.squaredDistanceTo(x,y,z) <= squaredMax)
+		for(Entity entity : world.getAllEntities())
+		if (entity instanceof Villager && entity.distanceToSqr(x,y,z) <= squaredMax)
 		{
 			villagerInRange.set(true);
 			break;
@@ -37,9 +39,11 @@ public class SpawnHelperMixin
 	}
 
 	@ModifyExpressionValue(
-		method="spawnEntitiesInChunk (Lnet/minecraft/entity/SpawnGroup;Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/world/chunk/Chunk;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/SpawnHelper$Checker;Lnet/minecraft/world/SpawnHelper$Runner;)V",
-		at=@At(value="INVOKE", target="net/minecraft/entity/player/PlayerEntity.squaredDistanceTo (DDD)D"),
-		expect=1
+		method = "spawnCategoryForPosition (Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V",
+		at = @At(
+			value = "INVOKE",
+			target = "net/minecraft/world/entity/player/Player.distanceToSqr (DDD)D"),
+		expect = 1
 	)
 	static private double	getClosestDistance(double original, @Share("closest") LocalBooleanRef isvillagerInRange){
 		if (isvillagerInRange.get())
