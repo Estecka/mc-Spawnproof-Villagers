@@ -23,9 +23,8 @@ public class SpawnHelperMixin
 		expect=1
 	)
 	static private PlayerEntity	getClosestVillager(ServerWorld world, double x, double y, double z, double maxDistance, boolean ignoreCreative, Operation<PlayerEntity> original, @Share("closest") LocalBooleanRef villagerInRange){
-		int rangeMax = world.getServer().getGameRules().getInt(SpawnProofMod.RANGE_RULE);
+		int rangeMax = world.getGameRules().getValue(SpawnProofMod.RANGE_RULE);
 		double squaredMax = rangeMax*rangeMax;
-
 
 		for(Entity entity : world.iterateEntities())
 		if (entity instanceof VillagerEntity && entity.squaredDistanceTo(x,y,z) <= squaredMax)
